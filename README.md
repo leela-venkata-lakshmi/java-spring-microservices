@@ -3,16 +3,41 @@
 A Java Spring Boot microservices application for creating, viewing, updating and deleting patient records. It uses JWT authentication, an API gateway, gRPC, Kafka and Protocol Buffers.
 
 ## Architecture
-
+ 
 ```mermaid
 flowchart LR
-    C[Client] --> G[API Gateway :4004]
-    G -->|/auth/**| A[Auth Service :4005]
-    G -->|/api/patients/**| P[Patient Service :4000]
-    G -.->|validate token| A
-    P -->|gRPC :9001| B[Billing Service :4001]
-    P -->|topic: patient| K[(Kafka)]
-    K --> N[Analytics Service]
+    C[Frontend Client]
+ 
+    subgraph VPC
+        ALB["Application Load Balancer<br/>(public subnet)"]
+ 
+        subgraph ECS["ECS Cluster (private subnet)"]
+            G["API Gateway"]
+            A["Auth Service"]
+            P["Patient Service<br/>gRPC client, Kafka producer"]
+            B["Billing Service<br/>gRPC server"]
+            N["Analytics Service<br/>Kafka consumer"]
+        end
+ 
+        subgraph RDS["RDS (private subnet)"]
+            ADB[("Auth Service DB")]
+            PDB[("Patient Service DB")]
+        end
+ 
+        subgraph MSK["MSK (private subnet)"]
+            T["Kafka topic: patient"]
+        end
+    end
+ 
+    C --> ALB
+    ALB --> G
+    G --> A
+    G --> P
+    A --> ADB
+    P --> PDB
+    P -->|gRPC| B
+    P -.->|publish| T
+    T -.->|consume| N
 ```
 
 | Service | Port | Responsibility |
@@ -27,7 +52,7 @@ flowchart LR
 
 ## Tech stack
 
-Java 21 (analytics service targets 17), Docker Desktop, Docker images & containers Spring Boot 4, Spring Security, Spring Data JPA, Spring Cloud Gateway, PostgreSQL , Apache Kafka, gRPC, Protocol Buffers, Docker, AWS CDK with LocalStack.
+Java 21 (analytics service targets 17), Spring Boot 4, Spring Security, Spring Data JPA, Spring Cloud Gateway, PostgreSQL , Apache Kafka, gRPC, Protocol Buffers, Docker, AWS CDK with LocalStack.
 
 ## Project structure
 
@@ -43,63 +68,20 @@ Java 21 (analytics service targets 17), Docker Desktop, Docker images & containe
 └── grpc-requests/       # gRPC requests
 ```
 
-## Configuration
-
-Set these as environment variables. Never commit real values.
-
-| Variable | Used by | Purpose |
-|---|---|---|
-| `JWT_SECRET` | auth | Base64-encoded signing key (at least 32 bytes) |
-| `AUTH_SERVICE_URL` | gateway | For example `http://auth-service:4005` |
-| `SPRING_PROFILES_ACTIVE` | gateway | `prod` routes by container name |
-| `SPRING_DATASOURCE_URL`, `_USERNAME`, `_PASSWORD` | auth, patient | Database connection |
-| `SPRING_JPA_HIBERNATE_DDL_AUTO` | auth, patient | `update` |
-| `SPRING_SQL_INIT_MODE` | auth, patient | `always`, to load `data.sql` |
-| `BILLING_SERVICE_ADDRESS`, `BILLING_SERVICE_GRPC_PORT` | patient | Defaults: `localhost`, `9001` |
-| `SPRING_KAFKA_BOOTSTRAP_SERVERS` | patient, analytics | Kafka brokers |
-
 ## Getting started
 
 ### Prerequisites
 
 - JDK 21
-- Maven (or the included `mvnw` wrapper)
+- Maven 
 - Kafka on `localhost:9092`
-- PostgreSQL, or H2 for quick local runs
+- Docker Desktop
 
-### Run locally
-
-Start each service in its own terminal:
-
-```bash
-cd billing-service && ./mvnw spring-boot:run
-```
-
-Repeat for `analytics-service`, `patient-service`, `auth-service` and `api-gateway`, setting the variables above first. For example, for the auth service:
-
-```bash
-export JWT_SECRET=$(openssl rand -base64 32)
-export SPRING_SQL_INIT_MODE=always
-export SPRING_JPA_HIBERNATE_DDL_AUTO=update
-./mvnw spring-boot:run
-```
-
-For the gateway:
-
-```bash
-export AUTH_SERVICE_URL=http://localhost:4005
-./mvnw spring-boot:run
-```
-
-> Known issue: `api-gateway/src/main/resources/application.yml` uses `host.docker.innternal`. For local runs, change the route URIs to `localhost`.
+### Develop micro services 
+Create each microservice.
 
 ### Build Docker images
-
-```bash
-for s in api-gateway auth-service patient-service billing-service analytics-service; do
-  docker build -t $s ./$s
-done
-```
+Created docker images for all the services.
 
 ## API
 
