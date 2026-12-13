@@ -1,0 +1,14 @@
+### to post a patient details
+POST http://localhost:4000/patients
+Content-Type: application/json
+
+{
+  "name" : "John Ggg",
+  "email" : "test3@example.com",
+  "address" : "123 main street",
+  "dateOfBirth" : "1995-09-09",
+  "registeredDate" : "2024-11-28"
+}
+
+
+###

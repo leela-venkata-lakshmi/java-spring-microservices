@@ -1,0 +1,7 @@
+### To validate the token
+#GET http://localhost:4005/validate -- to hit the api directly -- this will no longer accessible as the port is removed from the auth service docker image
+## the below hits via GATEWAY
+GET http://localhost:4004/auth/validate
+Authorization: Bearer {{token}}
+
+###

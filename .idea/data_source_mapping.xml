@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSourcePerFileMappings">
+    <file url="file://$PROJECT_DIR$/auth-service/src/main/resources/data.sql" value="081e360c-bbd3-4b91-80b9-f2f73aac5041" />
+    <file url="file://$PROJECT_DIR$/patient-service/src/main/resources/data.sql" value="6070d4cd-150b-4162-92c3-9ed6b3841907" />
+  </component>
+</project>

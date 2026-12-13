@@ -1,0 +1,22 @@
+$kind: grpc-request
+description: ""
+url: http://localhost:9001
+methodPath: BillingService.CreateBillingAccount
+methodDescriptor: CvIBCgpyb290LnByb3RvIkwKDkJpbGxpbmdSZXF1ZXN0EhUKCXBhdGllbnRJZBgBIAEoCUICEAESEAoEbmFtZRgCIAEoCUICEAESEQoFZW1haWwYAyABKAlCAhABIjwKD0JpbGxpbmdSZXNwb25zZRIVCglhY2NvdW50SWQYASABKAlCAhABEhIKBnN0YXR1cxgCIAEoCUICEAEySwoOQmlsbGluZ1NlcnZpY2USOQoUQ3JlYXRlQmlsbGluZ0FjY291bnQSDy5CaWxsaW5nUmVxdWVzdBoQLkJpbGxpbmdSZXNwb25zZUILCgdiaWxsaW5nUAE=
+message:
+  content: "\r
+
+    {\r
+
+    \  \"patientId\" : \"12333\",\r
+
+    \  \"name\" : \"John Doe\",\r
+
+    \  \"email\" : \"john.doe@example.com\"\r
+
+    }"
+settings: {}
+schema:
+  source: file
+  location: /D:/ideaProjects/patient-management/billing-service/src/main/proto/billing_service.proto
+order: 4424793635108534

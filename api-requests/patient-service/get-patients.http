@@ -1,0 +1,6 @@
+### GET request to get all patients
+GET https://localhost:4000/patients
+
+### from API Gateway
+GET http://localhost:4004/api/patients
+Authorization: Bearer {{token}}

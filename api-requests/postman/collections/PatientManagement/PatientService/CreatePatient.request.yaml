@@ -1,0 +1,19 @@
+$kind: http-request
+url: http://localhost:4000/patients
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"name\" : \"John G\",\r
+
+    \  \"email\" : \"test@example.com\",\r
+
+    \  \"address\" : \"123 main street\",\r
+
+    \  \"dateOfBirth\" : \"1995-09-09\",\r
+
+    \  \"registeredDate\" : \"2024-11-28\"\r
+
+    }"
+order: 4401364527648288
